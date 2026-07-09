@@ -3143,9 +3143,8 @@
                 <i class="fa-solid fa-copy"></i>
               </button>
             </div>
-            <div class="tracking-hint">
-              Save this ID. It's the only way to check your application status —
-              we can't recover it for you.
+            <div class="tracking-hint" id="tracking-hint">
+              We've emailed this ID to you. Save it — you'll need it to check your status.
             </div>
           </div>
           <button class="success-close-btn" onclick="closeModal()">Close</button>
@@ -3455,6 +3454,12 @@
           submitBtn.classList.remove('loading');
           const idEl = document.getElementById('tracking-id-value');
           if (idEl) idEl.textContent = (res && res.trackingId) ? res.trackingId : 'Unavailable';
+          const hint = document.getElementById('tracking-hint');
+          if (hint) {
+            hint.textContent = (res && res.emailed)
+              ? "We've emailed this ID to you. Save it — you'll need it to check your status."
+              : "Write this ID down now. We couldn't email it to you, and we can't recover it later.";
+          }
           form.style.display = 'none';
           const success = document.getElementById('app-success-state');
           if (success) success.classList.add('show');
