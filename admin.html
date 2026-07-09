@@ -1646,6 +1646,64 @@
     .reveal.revealed { opacity: 1; transform: translateY(0); }
   </style>
   <style>
+    .drawer-tracking {
+      font-family: var(--font-head); font-size: 0.8rem; font-weight: 600;
+      color: var(--accent); letter-spacing: 0.06em; margin-top: 6px; user-select: all;
+    }
+    .drawer-resume {
+      display: flex; align-items: center; gap: 10px; margin-top: 14px;
+      background: var(--accent-dim); border: 1px solid rgba(124,58,237,0.28);
+      border-radius: var(--radius-sm); padding: 11px 14px;
+      color: var(--text); font-size: 0.85rem; text-decoration: none;
+      transition: border-color 0.2s;
+    }
+    .drawer-resume:hover { border-color: var(--accent); }
+    .drawer-resume > i:first-child { color: var(--accent); }
+    .drawer-resume span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .drawer-no-resume {
+      margin-top: 14px; font-size: 0.8rem; color: var(--text-3); font-style: italic;
+    }
+
+    .status-panel {
+      margin-top: 18px; background: var(--surface);
+      border: 1px solid var(--border-2); border-radius: var(--radius-sm); padding: 16px;
+    }
+    .status-panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .status-badge {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 4px 11px; border-radius: 100px;
+    }
+    .status-badge.received    { background: rgba(184,184,197,0.12); color: var(--text-2); }
+    .status-badge.reviewing   { background: rgba(245,158,11,0.14);  color: #F59E0B; }
+    .status-badge.shortlisted { background: rgba(34,197,94,0.14);   color: #22C55E; }
+    .status-badge.rejected    { background: rgba(239,68,68,0.12);   color: var(--red); }
+
+    .status-current-msg {
+      font-size: 0.8rem; color: var(--text-2); line-height: 1.6;
+      background: rgba(255,255,255,0.03); border-left: 2px solid var(--accent);
+      padding: 10px 12px; margin-bottom: 14px; border-radius: 0;
+    }
+    .status-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .st-btn {
+      flex: 1; min-width: 120px; display: inline-flex; align-items: center;
+      justify-content: center; gap: 7px;
+      font-family: var(--font-body); font-size: 0.78rem; font-weight: 500;
+      padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+      border: 1px solid var(--border-2); background: transparent; color: var(--text-2);
+      transition: all 0.18s;
+    }
+    .st-btn:hover { color: var(--text); border-color: var(--text-3); }
+    .st-btn.shortlist:hover { background: rgba(34,197,94,0.12);  border-color: #22C55E; color: #22C55E; }
+    .st-btn.reject:hover    { background: rgba(239,68,68,0.10);  border-color: var(--red); color: var(--red); }
+    .st-btn.custom:hover    { background: var(--accent-dim);     border-color: var(--accent); color: var(--accent); }
+
+    .status-feedback { font-size: 0.76rem; margin-top: 10px; min-height: 1em; color: var(--text-3); }
+    .status-feedback.ok  { color: #22C55E; }
+    .status-feedback.err { color: var(--red); }
+
     /* Admin page: force the panel visible as a full page */
     #admin-panel { display: block !important; position: static !important; }
     body { background: var(--bg); }
@@ -1735,7 +1793,7 @@
             <table class="admin-table" id="admin-table">
               <thead>
                 <tr>
-                  <th>#</th><th>Name</th><th>Role</th><th>Email</th>
+                  <th>#</th><th>Name</th><th>Role</th><th>Status</th><th>CV</th><th>Email</th>
                   <th>Phone</th><th>College</th><th>City</th><th>Applied At</th><th></th>
                 </tr>
               </thead>
@@ -2170,8 +2228,12 @@
       tbody.innerHTML = apps.slice().reverse().map((a, i) => `
         <tr>
           <td style="color:var(--text-3)">${apps.length - i}</td>
-          <td class="name-cell">${esc(a.full_name || '—')}</td>
-          <td><span class="admin-role-badge">${esc(a.roleTitle || '—')}</span></td>
+          <td class="name-cell">${esc(a.full_name || a.fullName || '—')}</td>
+          <td><span class="admin-role-badge">${esc(a.roleTitle || a.role || '—')}</span></td>
+          <td>${statusPill(a.status)}</td>
+          <td>${a.resumeUrl
+                ? `<a href="${esc(a.resumeUrl)}" target="_blank" rel="noopener" title="Open resume" style="color:var(--accent)"><i class="fa-solid fa-paperclip"></i></a>`
+                : '<span style="color:var(--text-3)">—</span>'}</td>
           <td><span class="trunc">${esc(a.email || '—')}</span></td>
           <td>${esc(a.phone || '—')}</td>
           <td><span class="trunc">${esc(a.college || '—')}</span></td>
@@ -2181,6 +2243,14 @@
         </tr>
       `).join('');
     }
+
+    function statusPill(status) {
+      const s = String(status || 'received').toLowerCase();
+      const labels = { received:'Received', reviewing:'Review',
+                       shortlisted:'Shortlisted', rejected:'Closed' };
+      return `<span class="status-badge ${esc(s)}">${esc(labels[s] || 'Received')}</span>`;
+    }
+    window.statusPill = statusPill;
 
     function openDrawer(appId) {
       const apps = getApplications();
@@ -2207,9 +2277,17 @@
       extras.forEach(f => extraLabels[f.id] = f.label);
 
       let html = `
-        <div class="drawer-role-badge"><span class="admin-role-badge">${esc(app.roleTitle || '')}</span></div>
-        <div class="drawer-name">${esc(app.full_name || '—')}</div>
+        <div class="drawer-role-badge"><span class="admin-role-badge">${esc(app.roleTitle || app.role || '')}</span></div>
+        <div class="drawer-name">${esc(app.full_name || app.fullName || '—')}</div>
         <div class="drawer-applied-at">Applied ${formatDate(app.appliedAt)}</div>
+        ${app.trackingId ? `<div class="drawer-tracking">${esc(app.trackingId)}</div>` : ''}
+        ${app.resumeUrl ? `
+          <a class="drawer-resume" href="${esc(app.resumeUrl)}" target="_blank" rel="noopener">
+            <i class="fa-solid fa-file-lines"></i>
+            <span>${esc(app.resumeName || 'View resume')}</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" style="margin-left:auto;font-size:0.75rem"></i>
+          </a>` : '<div class="drawer-no-resume">No resume attached</div>'}
+        ${renderStatusPanel(app)}
         <div class="drawer-divider"></div>
       `;
 
@@ -2749,17 +2827,18 @@
       const res = await fetch(url, { method: 'GET' });
       const json = await res.json();
       if (json.result !== 'success') throw new Error(json.error || 'fetch failed');
-      // Normalise: ensure id + roleId exist so existing render code works.
+      // Normalise: the sheet returns everything as strings, so coerce the
+      // numeric fields or JOBS.find(j => j.id === app.roleId) silently fails.
       return (json.applications || []).map((a, i) => ({
-        id: a.id || (i + 1),
-        roleId: a.roleId,
-        ...a
+        ...a,
+        id: Number(a.id) || (i + 1),
+        roleId: Number(a.roleId) || null
       }));
     }
 
     async function refreshFromSheet() {
       const tbody = document.getElementById('admin-table-body');
-      if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-3)">Loading…</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:40px;color:var(--text-3)">Loading…</td></tr>';
       try {
         CACHED_APPS = await fetchApplicationsFromSheet();
         loadAdminDashboard();
@@ -2797,6 +2876,95 @@
     window.openDrawer = openDrawer;
     window.closeDrawer = closeDrawer;
     window.exportCSV = exportCSV;
+
+    /* ============================================================
+       STATUS MANAGEMENT
+    ============================================================ */
+    const DEFAULT_REJECT_MESSAGE =
+      'Thank you for applying to Setu. After careful review, we will not be ' +
+      'moving forward with your application at this time. We were genuinely ' +
+      'glad you applied, and we encourage you to apply again for future roles.';
+
+    const DEFAULT_SHORTLIST_MESSAGE =
+      'Great news - you have been shortlisted. Our team will reach out shortly ' +
+      'with next steps. Please keep an eye on your email.';
+
+    function renderStatusPanel(app) {
+      const status = String(app.status || 'received').toLowerCase();
+      const tid = app.trackingId || '';
+      if (!tid) {
+        return '<div class="drawer-no-resume">No tracking ID — cannot set status.</div>';
+      }
+      const labels = { received:'Received', reviewing:'Under Review',
+                       shortlisted:'Shortlisted', rejected:'Closed' };
+      return `
+        <div class="status-panel">
+          <div class="status-panel-head">
+            <span class="drawer-field-label" style="margin:0">Status</span>
+            <span class="status-badge ${esc(status)}">${esc(labels[status] || 'Received')}</span>
+          </div>
+          ${app.statusMessage ? `<div class="status-current-msg">${esc(app.statusMessage)}</div>` : ''}
+          <div class="status-actions">
+            <button class="st-btn shortlist" onclick="setApplicationStatus('${esc(tid)}','shortlisted')">
+              <i class="fa-solid fa-check"></i> Shortlist
+            </button>
+            <button class="st-btn reject" onclick="setApplicationStatus('${esc(tid)}','rejected')">
+              <i class="fa-solid fa-xmark"></i> Not Moving Forward
+            </button>
+            <button class="st-btn custom" onclick="promptCustomStatus('${esc(tid)}')">
+              <i class="fa-solid fa-pen"></i> Custom Message
+            </button>
+          </div>
+          <div class="status-feedback" id="status-feedback-${esc(tid)}"></div>
+        </div>`;
+    }
+
+    function promptCustomStatus(trackingId) {
+      const msg = prompt('Message the candidate will see:\n\n(Their status will be set to "Under Review".)');
+      if (msg === null) return;
+      if (!msg.trim()) { alert('Message cannot be empty.'); return; }
+      setApplicationStatus(trackingId, 'reviewing', msg.trim());
+    }
+
+    async function setApplicationStatus(trackingId, status, message) {
+      const fb = document.getElementById('status-feedback-' + trackingId);
+      const say = (t, cls) => { if (fb) { fb.textContent = t; fb.className = 'status-feedback ' + (cls||''); } };
+
+      if (status === 'rejected' && !message) {
+        if (!confirm('Send the "not moving forward" message to this candidate?\n\nThey will see it on the status page.')) return;
+      }
+
+      say('Saving…', '');
+      try {
+        const res = await fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'setStatus',
+            token: ADMIN_TOKEN,
+            trackingId: trackingId,
+            status: status,
+            message: message || ''
+          })
+        }).then(r => r.json());
+
+        if (res.result !== 'success') throw new Error(res.error || 'failed');
+
+        say('Saved. Candidate can now see this.', 'ok');
+        // Refresh cache + table so the change is reflected everywhere.
+        CACHED_APPS = await fetchApplicationsFromSheet();
+        renderAdminTable();
+        const app = CACHED_APPS.find(a => a.trackingId === trackingId);
+        if (app) openDrawer(app.id);
+      } catch (err) {
+        say('Could not save: ' + err.message, 'err');
+      }
+    }
+
+    window.renderStatusPanel = renderStatusPanel;
+    window.setApplicationStatus = setApplicationStatus;
+    window.promptCustomStatus = promptCustomStatus;
+
     window.clearAllApplications = function(){ alert('Applications live in the Google Sheet. Delete rows there directly.'); };
 
   </script>
