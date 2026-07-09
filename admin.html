@@ -1700,6 +1700,12 @@
     .st-btn.reject:hover    { background: rgba(239,68,68,0.10);  border-color: var(--red); color: var(--red); }
     .st-btn.custom:hover    { background: var(--accent-dim);     border-color: var(--accent); color: var(--accent); }
 
+    .notify-toggle {
+      display: flex; align-items: center; gap: 8px; margin-top: 12px;
+      font-size: 0.76rem; color: var(--text-2); cursor: pointer; user-select: none;
+    }
+    .notify-toggle input { accent-color: var(--accent-fill); cursor: pointer; }
+
     .status-feedback { font-size: 0.76rem; margin-top: 10px; min-height: 1em; color: var(--text-3); }
     .status-feedback.ok  { color: #22C55E; }
     .status-feedback.err { color: var(--red); }
@@ -2915,6 +2921,10 @@
               <i class="fa-solid fa-pen"></i> Custom Message
             </button>
           </div>
+          <label class="notify-toggle">
+            <input type="checkbox" id="notify-${esc(tid)}" checked />
+            <span>Email the candidate</span>
+          </label>
           <div class="status-feedback" id="status-feedback-${esc(tid)}"></div>
         </div>`;
     }
@@ -2929,6 +2939,8 @@
     async function setApplicationStatus(trackingId, status, message) {
       const fb = document.getElementById('status-feedback-' + trackingId);
       const say = (t, cls) => { if (fb) { fb.textContent = t; fb.className = 'status-feedback ' + (cls||''); } };
+      const notifyBox = document.getElementById('notify-' + trackingId);
+      const notifyOn = notifyBox ? notifyBox.checked : true;
 
       if (status === 'rejected' && !message) {
         if (!confirm('Send the "not moving forward" message to this candidate?\n\nThey will see it on the status page.')) return;
@@ -2944,13 +2956,16 @@
             token: ADMIN_TOKEN,
             trackingId: trackingId,
             status: status,
-            message: message || ''
+            message: message || '',
+            notify: notifyOn
           })
         }).then(r => r.json());
 
         if (res.result !== 'success') throw new Error(res.error || 'failed');
 
-        say('Saved. Candidate can now see this.', 'ok');
+        say(res.emailed ? 'Saved and emailed the candidate.'
+                        : (notifyOn ? 'Saved, but the email failed to send.' : 'Saved (no email sent).'),
+            res.emailed || !notifyOn ? 'ok' : 'err');
         // Refresh cache + table so the change is reflected everywhere.
         CACHED_APPS = await fetchApplicationsFromSheet();
         renderAdminTable();
