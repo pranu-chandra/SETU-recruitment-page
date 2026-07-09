@@ -138,6 +138,138 @@
     }
     .roles-note strong { color: var(--text); font-weight: 500; }
 
+    /* ============================================================
+       RESUME UPLOAD
+    ============================================================ */
+    .resume-drop {
+      border: 1.5px dashed var(--border-2); border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02); cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .resume-drop:hover, .resume-drop.dragover {
+      border-color: var(--accent); background: var(--accent-dim);
+    }
+    .resume-drop.has-file { border-style: solid; border-color: var(--accent); cursor: default; }
+
+    .resume-empty {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 26px 16px; text-align: center;
+    }
+    .resume-empty i { font-size: 1.5rem; color: var(--accent); margin-bottom: 2px; }
+    .resume-empty span { font-size: 0.87rem; color: var(--text-2); }
+    .resume-empty strong { color: var(--accent); font-weight: 500; }
+    .resume-empty small { font-size: 0.75rem; color: var(--text-3); }
+
+    .resume-chosen { display: none; align-items: center; gap: 12px; padding: 14px 16px; }
+    .resume-drop.has-file .resume-empty { display: none; }
+    .resume-drop.has-file .resume-chosen { display: flex; }
+    .resume-chosen > i { font-size: 1.25rem; color: var(--accent); flex-shrink: 0; }
+    .resume-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .resume-meta span {
+      font-size: 0.87rem; color: var(--text); font-weight: 500;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .resume-meta small { font-size: 0.75rem; color: var(--text-3); }
+    .resume-remove {
+      background: none; border: none; color: var(--text-3); cursor: pointer;
+      font-size: 0.95rem; padding: 6px; flex-shrink: 0; transition: color 0.2s;
+    }
+    .resume-remove:hover { color: var(--red); }
+
+    .resume-error {
+      display: none; color: var(--red); font-size: 0.78rem; margin-top: 7px;
+    }
+    .resume-error.show { display: block; }
+    .form-field.error .resume-drop { border-color: var(--red); }
+
+    /* ============================================================
+       TRACKING ID (success screen)
+    ============================================================ */
+    .tracking-box {
+      background: var(--accent-dim); border: 1px solid rgba(124,58,237,0.3);
+      border-radius: var(--radius-sm); padding: 16px 18px; margin: 20px 0 8px;
+      text-align: center;
+    }
+    .tracking-label {
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-3); margin-bottom: 8px;
+    }
+    .tracking-id {
+      font-family: var(--font-head); font-size: 1.35rem; font-weight: 700;
+      color: var(--accent); letter-spacing: 0.05em; user-select: all;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .tracking-copy {
+      background: none; border: none; color: var(--text-3); cursor: pointer;
+      font-size: 0.85rem; padding: 4px; transition: color 0.2s;
+    }
+    .tracking-copy:hover { color: var(--accent); }
+    .tracking-hint { font-size: 0.78rem; color: var(--text-2); margin-top: 10px; line-height: 1.5; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const si = document.getElementById('status-id-input');
+      if (si) {
+        si.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); checkApplicationStatus(); }
+        });
+        si.addEventListener('input', () => {
+          si.value = si.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        });
+      }
+    });
+
+    /* ============================================================
+       STATUS CHECKER
+    ============================================================ */
+    .status-check-wrap { max-width: 620px; margin: 0 auto; }
+    .status-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .status-form input {
+      flex: 1; min-width: 220px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border-2);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: var(--font-head); font-size: 0.95rem; letter-spacing: 0.05em;
+      padding: 13px 16px; outline: none; text-transform: uppercase;
+    }
+    .status-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+    .status-form input::placeholder { text-transform: none; letter-spacing: 0; color: var(--text-3); }
+    .status-form button {
+      background: var(--accent-fill); color: var(--on-accent);
+      font-family: var(--font-head); font-weight: 700; font-size: 0.9rem;
+      padding: 13px 26px; border-radius: var(--radius-sm); border: none; cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .status-form button:hover { opacity: 0.9; }
+    .status-form button:disabled { opacity: 0.55; cursor: wait; }
+
+    .status-result { display: none; margin-top: 22px; }
+    .status-result.show { display: block; }
+    .status-card {
+      background: var(--surface); border: 1px solid var(--border-2);
+      border-radius: var(--radius); padding: 22px 24px;
+    }
+    .status-card-head {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .status-badge {
+      font-size: 0.74rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 5px 12px; border-radius: 100px;
+    }
+    .status-badge.received    { background: rgba(184,184,197,0.12); color: var(--text-2); }
+    .status-badge.reviewing   { background: rgba(245,158,11,0.14);  color: var(--amber); }
+    .status-badge.shortlisted { background: rgba(34,197,94,0.14);   color: var(--green); }
+    .status-badge.rejected    { background: rgba(239,68,68,0.12);   color: var(--red); }
+    .status-role { font-family: var(--font-head); font-weight: 600; color: var(--text); font-size: 1rem; }
+    .status-meta { font-size: 0.78rem; color: var(--text-3); margin-left: auto; }
+    .status-message { font-size: 0.92rem; color: var(--text-2); line-height: 1.7; }
+    .status-error { display: none; color: var(--red); font-size: 0.85rem; margin-top: 14px; }
+    .status-error.show { display: block; }
+
+    @media (max-width: 600px) {
+      .status-meta { margin-left: 0; width: 100%; }
+      .status-form button { width: 100%; }
+    }
+
     @media (max-width: 600px) {
       .roles-note { padding: 13px 15px; gap: 10px; }
       .roles-note p { font-size: 0.83rem; }
@@ -1724,6 +1856,7 @@
         <a href="#life">Life at TSS</a>
         <a href="#process">Process</a>
         <a href="#faq">FAQ</a>
+        <a href="#status">Track</a>
       </div>
       <a href="#roles" class="nav-cta">Apply Now</a>
       <button class="nav-hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false">
@@ -1739,6 +1872,7 @@
     <a href="#life" class="mobile-nav-link">Life at TSS</a>
     <a href="#process" class="mobile-nav-link">Process</a>
     <a href="#faq" class="mobile-nav-link">FAQ</a>
+    <a href="#status" class="mobile-nav-link">Track Application</a>
     <a href="#roles" class="mobile-nav-link" style="color:var(--accent)">Apply Now</a>
   </div>
 
@@ -2113,6 +2247,31 @@
   <!-- ============================================================
        FINAL CTA
   ============================================================ -->
+  <!-- ============================================================
+       APPLICATION STATUS
+  ============================================================ -->
+  <section id="status" class="section" aria-labelledby="status-title">
+    <div class="container">
+      <div class="section-header" style="text-align:center">
+        <div class="section-label" style="justify-content:center; display:flex;">Applicants</div>
+        <h2 id="status-title" class="section-title" style="text-align:center">Check Your Application</h2>
+        <p class="section-sub" style="margin-left:auto; margin-right:auto; text-align:center">
+          Already applied? Enter the tracking ID you received to see where things stand.
+        </p>
+      </div>
+
+      <div class="status-check-wrap">
+        <div class="status-form">
+          <input type="text" id="status-id-input" placeholder="SETU-XXXX-XXXX"
+                 aria-label="Tracking ID" autocomplete="off" spellcheck="false" maxlength="14" />
+          <button type="button" id="status-check-btn" onclick="checkApplicationStatus()">Check Status</button>
+        </div>
+        <div class="status-error" id="status-error"></div>
+        <div class="status-result" id="status-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="cta" aria-labelledby="cta-title">
     <div class="cta-content">
       <div class="section-label" style="justify-content:center;display:flex;">Join Us</div>
@@ -2976,6 +3135,19 @@
           <div class="success-icon"><i class="fa-solid fa-check"></i></div>
           <h3>Application Submitted!</h3>
           <p>Thanks for applying for <strong>${job.title}</strong>. We'll review your application and get back to you within 5–7 working days.</p>
+          <div class="tracking-box">
+            <div class="tracking-label">Your Tracking ID</div>
+            <div class="tracking-id">
+              <span id="tracking-id-value">—</span>
+              <button type="button" class="tracking-copy" id="tracking-copy" aria-label="Copy tracking ID" title="Copy">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </div>
+            <div class="tracking-hint">
+              Save this ID. It's the only way to check your application status —
+              we can't recover it for you.
+            </div>
+          </div>
           <button class="success-close-btn" onclick="closeModal()">Close</button>
         </div>
 
@@ -3082,6 +3254,33 @@
 
           ${extras.length > 0 ? `<div class="form-section-label">Role-Specific Questions</div>${extraFieldsHtml}` : ''}
 
+          <div class="form-section-label">Resume</div>
+
+          <div class="form-row single">
+            <div class="form-field" data-field="resume">
+              <label>Upload your resume <span class="req">*</span></label>
+              <div class="resume-drop" id="resume-drop">
+                <input type="file" id="resume-input" accept=".pdf,.doc,.docx" hidden />
+                <div class="resume-empty" id="resume-empty">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span><strong>Click to upload</strong> or drag and drop</span>
+                  <small>PDF, DOC or DOCX &middot; max 8 MB</small>
+                </div>
+                <div class="resume-chosen" id="resume-chosen">
+                  <i class="fa-solid fa-file-lines"></i>
+                  <div class="resume-meta">
+                    <span id="resume-filename"></span>
+                    <small id="resume-filesize"></small>
+                  </div>
+                  <button type="button" class="resume-remove" id="resume-remove" aria-label="Remove file">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="resume-error" id="resume-error"></div>
+            </div>
+          </div>
+
           <div class="form-row single">
             <div class="form-field" data-field="referral">
               <label>How did you hear about this role?</label>
@@ -3185,6 +3384,8 @@
       modalBox.innerHTML = buildApplicationForm(job);
       modalBox.scrollTop = 0;
 
+      initResumeField();
+
       // Re-attach close (not shown in form header but needed for overlay/esc close)
       const form = document.getElementById('application-form');
       if (form) {
@@ -3221,6 +3422,17 @@
         return;
       }
 
+      // Resume is required (its input is hidden, so it needs its own check)
+      if (!SELECTED_RESUME) {
+        const wrap = document.querySelector('.form-field[data-field="resume"]');
+        if (wrap) {
+          wrap.classList.add('error');
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showResumeError('Please attach your resume before submitting.');
+        return;
+      }
+
       const submitBtn = document.getElementById('form-submit-btn');
       submitBtn.classList.add('loading');
       submitBtn.disabled = true;
@@ -3229,22 +3441,153 @@
       const data = { roleId: currentJobId };
       const job = JOBS.find(j => j.id === currentJobId);
       data.roleTitle = job ? job.title : 'Unknown';
+      data.role = data.roleTitle;
       data.appliedAt = new Date().toISOString();
       form.querySelectorAll('input, select, textarea').forEach(el => {
         if (el.name) data[el.name] = el.value.trim();
       });
+      if (data.full_name) data.fullName = data.full_name;
 
-      // Always save to localStorage as backup
-      saveApplication(data);
+      // Attach the resume, if one was chosen
+      const finish = () => {
+        saveApplication(data);
+        submitToGoogleSheets(data).then(res => {
+          submitBtn.classList.remove('loading');
+          const idEl = document.getElementById('tracking-id-value');
+          if (idEl) idEl.textContent = (res && res.trackingId) ? res.trackingId : 'Unavailable';
+          form.style.display = 'none';
+          const success = document.getElementById('app-success-state');
+          if (success) success.classList.add('show');
+          modalBox.scrollTop = 0;
+        });
+      };
 
-      // Send to Google Sheets, then show success regardless
-      submitToGoogleSheets(data).finally(() => {
-        submitBtn.classList.remove('loading');
-        form.style.display = 'none';
-        const success = document.getElementById('app-success-state');
-        if (success) success.classList.add('show');
-        modalBox.scrollTop = 0;
+      if (SELECTED_RESUME) {
+        fileToBase64(SELECTED_RESUME).then(b64 => {
+          data.resumeData = b64;
+          data.resumeName = SELECTED_RESUME.name;
+          data.resumeType = SELECTED_RESUME.type || 'application/octet-stream';
+          finish();
+        }).catch(() => {
+          submitBtn.classList.remove('loading');
+          submitBtn.disabled = false;
+          showResumeError('Could not read that file. Try another.');
+        });
+      } else {
+        finish();
+      }
+    }
+
+    /* ============================================================
+       RESUME FILE HANDLING
+    ============================================================ */
+    let SELECTED_RESUME = null;
+    const MAX_RESUME_BYTES = 8 * 1024 * 1024;
+    const ALLOWED_RESUME = ['application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(',')[1]);
+        r.onerror = () => reject(new Error('read failed'));
+        r.readAsDataURL(file);
       });
+    }
+
+    function humanSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    }
+
+    function showResumeError(msg) {
+      const el = document.getElementById('resume-error');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function clearResumeError() {
+      const el = document.getElementById('resume-error');
+      if (el) el.classList.remove('show');
+    }
+
+    function setResume(file) {
+      clearResumeError();
+      if (!file) return;
+
+      const okType = ALLOWED_RESUME.includes(file.type) ||
+                     /\.(pdf|docx?|DOCX?|PDF)$/.test(file.name);
+      if (!okType) { showResumeError('Please upload a PDF, DOC, or DOCX file.'); return; }
+      if (file.size > MAX_RESUME_BYTES) {
+        showResumeError('That file is ' + humanSize(file.size) + '. Maximum is 8 MB.');
+        return;
+      }
+
+      SELECTED_RESUME = file;
+      const drop = document.getElementById('resume-drop');
+      document.getElementById('resume-filename').textContent = file.name;
+      document.getElementById('resume-filesize').textContent = humanSize(file.size);
+      drop.classList.add('has-file');
+      const wrap = drop.closest('.form-field');
+      if (wrap) wrap.classList.remove('error');
+    }
+
+    function clearResume() {
+      SELECTED_RESUME = null;
+      const drop = document.getElementById('resume-drop');
+      if (drop) drop.classList.remove('has-file');
+      const inp = document.getElementById('resume-input');
+      if (inp) inp.value = '';
+      clearResumeError();
+    }
+
+    /** Wire up the dropzone. Called after the form is injected. */
+    function initResumeField() {
+      const drop  = document.getElementById('resume-drop');
+      const input = document.getElementById('resume-input');
+      const rm    = document.getElementById('resume-remove');
+      if (!drop || !input) return;
+
+      SELECTED_RESUME = null;
+
+      drop.addEventListener('click', e => {
+        if (e.target.closest('.resume-remove')) return;
+        if (!drop.classList.contains('has-file')) input.click();
+      });
+      input.addEventListener('change', () => setResume(input.files[0]));
+
+      ['dragenter', 'dragover'].forEach(ev =>
+        drop.addEventListener(ev, e => {
+          e.preventDefault(); e.stopPropagation();
+          drop.classList.add('dragover');
+        })
+      );
+      ['dragleave', 'drop'].forEach(ev =>
+        drop.addEventListener(ev, e => {
+          e.preventDefault(); e.stopPropagation();
+          drop.classList.remove('dragover');
+        })
+      );
+      drop.addEventListener('drop', e => {
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) setResume(f);
+      });
+
+      if (rm) rm.addEventListener('click', e => { e.stopPropagation(); clearResume(); });
+
+      const copyBtn = document.getElementById('tracking-copy');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const v = document.getElementById('tracking-id-value').textContent;
+          navigator.clipboard.writeText(v).then(() => {
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            setTimeout(() => { copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i>'; }, 1600);
+          });
+        });
+      }
     }
 
     /* ============================================================
@@ -3293,23 +3636,100 @@
     const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxjtbJrxBPl35tzNvOGVSba8Rz4Lx57e78_hcb2gv3858O8exOfgelorIc2cZTC_KBY/exec';
 
     function submitToGoogleSheets(data) {
-      if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE') {
-        console.warn('TSS: Google Sheets URL not set. Application saved to localStorage only.');
-        return Promise.resolve();
+      if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.indexOf('PASTE_') === 0) {
+        console.warn('Setu: Apps Script URL not set. Saved to localStorage only.');
+        return Promise.resolve(null);
       }
+      // text/plain keeps this a "simple request" so the browser skips the
+      // CORS preflight, which Apps Script cannot answer. This lets us
+      // actually READ the response (and therefore the tracking ID).
       return fetch(GOOGLE_SHEET_URL, {
         method: 'POST',
-        mode: 'no-cors', // Required for Apps Script — response will be opaque but data still arrives
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(data)
       })
-      .then(() => {
-        console.log('TSS: Application sent to Google Sheets.');
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.result === 'success') return res;
+        console.error('Setu: server rejected submission:', res && res.error);
+        return null;
       })
       .catch(err => {
-        // Non-blocking — localStorage backup already saved above
-        console.error('TSS: Google Sheets send failed (localStorage backup saved):', err);
+        console.error('Setu: submission failed (localStorage backup saved):', err);
+        return null;
       });
+    }
+
+    /* ============================================================
+       STATUS CHECKER
+    ============================================================ */
+    const STATUS_LABEL = {
+      received:    'Received',
+      reviewing:   'Under Review',
+      shortlisted: 'Shortlisted',
+      rejected:    'Closed'
+    };
+    const STATUS_DEFAULT_MSG = {
+      received:  'Your application has been received and is in the queue. ' +
+                 'We review every application and will update this page as things move.',
+      reviewing: 'Your application is currently being reviewed by our team. ' +
+                 'We will update this page once a decision is made.'
+    };
+
+    async function checkApplicationStatus() {
+      const input  = document.getElementById('status-id-input');
+      const btn    = document.getElementById('status-check-btn');
+      const result = document.getElementById('status-result');
+      const errEl  = document.getElementById('status-error');
+      if (!input) return;
+
+      const id = input.value.trim().toUpperCase();
+      errEl.classList.remove('show');
+      result.classList.remove('show');
+
+      if (!id) { errEl.textContent = 'Enter your tracking ID.'; errEl.classList.add('show'); return; }
+      if (!/^SETU-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(id)) {
+        errEl.textContent = 'That does not look like a valid ID. It should look like SETU-XXXX-XXXX.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      try {
+        const url = GOOGLE_SHEET_URL + '?trackingId=' + encodeURIComponent(id);
+        const res = await fetch(url).then(r => r.json());
+
+        if (res.result !== 'success') {
+          errEl.textContent = res.error || 'No application found with that ID.';
+          errEl.classList.add('show');
+          return;
+        }
+
+        const status = (res.status || 'received').toLowerCase();
+        const label  = STATUS_LABEL[status] || 'Received';
+        const msg    = res.statusMessage || STATUS_DEFAULT_MSG[status] ||
+                       'Your application is being processed.';
+        const when   = res.appliedAt ? new Date(res.appliedAt).toLocaleDateString('en-IN',
+                        { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+        result.innerHTML = `
+          <div class="status-card">
+            <div class="status-card-head">
+              <span class="status-badge ${esc(status)}">${esc(label)}</span>
+              <span class="status-role">${esc(res.role || 'Application')}</span>
+              ${when ? `<span class="status-meta">Applied ${esc(when)}</span>` : ''}
+            </div>
+            <p class="status-message">${esc(msg)}</p>
+          </div>`;
+        result.classList.add('show');
+      } catch (err) {
+        errEl.textContent = 'Could not reach the server. Please try again in a moment.';
+        errEl.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Status';
+      }
     }
 
     function closeModal() {
